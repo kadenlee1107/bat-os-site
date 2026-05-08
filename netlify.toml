@@ -1,0 +1,37 @@
+# BAT OS marketing site — static deploy.
+#
+# The site has no build step: it's a single index.html that loads
+# React + Babel-standalone from unpkg and transforms the .jsx files in
+# the browser. So Netlify's job is just to serve the repo root.
+#
+# Future: if/when we move to a build pipeline (vite, esbuild) the
+# build/publish settings below switch to the compiled output dir.
+
+[build]
+  publish = "."
+  # No build command — files are served as-is.
+  command = ""
+
+# Default headers — security-grade site, lock these down a bit.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options          = "DENY"
+    X-Content-Type-Options   = "nosniff"
+    Referrer-Policy          = "strict-origin-when-cross-origin"
+    Permissions-Policy       = "geolocation=(), camera=(), microphone=(), payment=()"
+    # CSP intentionally permissive for unpkg + Google Fonts; tighten
+    # once we've decided whether to vendor those.
+    Content-Security-Policy  = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'"
+
+# Cache static assets aggressively — the JSX files change with each
+# deploy so the URL changes via Netlify's atomic deploys; safe to cache.
+[[headers]]
+  for = "/*.jsx"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"

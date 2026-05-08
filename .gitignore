@@ -1,0 +1,13 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor caches
+.vscode/
+.idea/
+
+# Netlify CLI scratch
+.netlify/
+
+# Local previews
+node_modules/
